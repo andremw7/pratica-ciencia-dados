@@ -1,17 +1,19 @@
 # Histórico do projeto ENEM 2020 a 2024
 
-**Registro do desenvolvimento das Etapas 1 e 2**
+**Registro do desenvolvimento das Etapas 1, 2 e 3**
 
-Este documento reúne as decisões, revisões metodológicas, análises exploratórias e integrações de bases realizadas no projeto, cobrindo o ENEM de 2020 a 2024.
+Este documento reúne as decisões, revisões metodológicas, análises exploratórias, integrações de bases, modelagens multivariadas e agrupamentos territoriais realizados ao longo do projeto, cobrindo o ENEM de 2020 a 2024.
 
-> **Estado atual:** Etapa 2 — análises exploratórias e integração de bases. O treinamento e a avaliação de modelos ainda não foram iniciados.
+> **Estado atual:** Etapas 1, 2 e 3 concluídas — análises exploratórias, integração auditada de bases externas, modelagem multivariada fora da amostra, análise em painel, estudo de resíduos e agrupamentos territoriais finalizados.
 
 ## Navegação
 
 - [Registro do desenvolvimento das Etapas 1 e 2](#registro-do-desenvolvimento-das-etapas-1-e-2)
 - [Desenvolvimento da Etapa 2](#desenvolvimento-da-etapa-2)
 - [Integração das bases na Etapa 2](#integração-das-bases-na-etapa-2)
-- [Onde estamos atualmente](#onde-estamos-atualmente)
+- [Fechamento da Etapa 2: desigualdade interna, rankings e granularidade](#fechamento-da-etapa-2-desigualdade-interna-rankings-e-granularidade)
+- [Desenvolvimento da Etapa 3: modelagem multivariada e agrupamentos](#desenvolvimento-da-etapa-3-modelagem-multivariada-e-agrupamentos)
+- [Onde chegamos ao final do projeto](#onde-chegamos-ao-final-do-projeto)
 
 ---
 
@@ -25,7 +27,7 @@ Queríamos investigar por que existem diferenças nas notas entre estados e regi
 
 No início, tínhamos várias ideias, mas ainda não sabíamos quais seriam possíveis de investigar com os dados disponíveis. Por isso, decidimos começar pelos microdados do ENEM, conhecer melhor as notas e observar os padrões antes de procurar explicações.
 
-O projeto foi dividido em etapas. Na primeira, trabalhamos com a preparação dos dados, amostragem e análises descritivas. Na segunda, ampliamos as análises, estudamos melhor quem estava representado nos dados e integramos informações de outras fontes.
+O projeto foi dividido em três etapas. Na primeira, trabalhamos com a preparação dos dados, amostragem e análises descritivas. Na segunda, ampliamos as análises, estudamos melhor quem estava representado nos dados e integramos informações de outras fontes. Na terceira, avançamos para a modelagem multivariada, a validação fora da amostra, a análise em painel, o estudo de resíduos e os agrupamentos territoriais.
 
 Ao longo do trabalho, algumas escolhas foram modificadas. Também surgiram perguntas que não estavam previstas inicialmente, principalmente depois das discussões com o professor e da observação dos primeiros resultados.
 
@@ -153,15 +155,17 @@ Também começamos a contabilizar quantos registros possuíam UF conhecida e qua
 
 Isso foi importante para deixar claro que nossas comparações por estado não representavam necessariamente todos os participantes do ENEM.
 
-### Consolidação da Etapa 1
+## 17 de setembro. Consolidação e apresentação da Etapa 1
 
-Organizamos os gráficos de distribuição, mapas das medianas, evolução regional, rankings e comparações entre áreas.
+Organizamos os gráficos de distribuição, mapas das medianas, evolução regional, rankings e comparações entre áreas, concluindo e apresentando a primeira etapa do projeto.
 
 Também calculamos resumos por UF, região e Brasil.
 
 Para obter a mediana regional, utilizamos as notas dos participantes das UFs pertencentes àquela região, em vez de calcular simplesmente a mediana das medianas estaduais.
 
-Ao final dessa etapa, já conseguíamos observar onde estavam as maiores e menores medianas, como as notas se distribuíam e como variavam entre regiões e edições.
+Na auditoria entre a amostra de 10% e o universo completo, verificamos que o erro mediano da mediana foi de 0,00 ponto, com intervalo interquartil de -1,25 a +1,60 ponto. Mesmo com essa boa aderência, decidimos adotar uma postura conservadora: rankings e trajetórias territoriais passaram a usar exclusivamente os resumos completos, enquanto a amostra ficou dedicada a histogramas, densidades e quantis não pré-agregados.
+
+Ao final dessa etapa, já conseguíamos observar onde estavam as maiores e menores medianas, como as notas se distribuíam e como variavam entre regiões e edições — por exemplo, em 2024, o Sudeste liderava em Linguagens, Ciências Humanas e Matemática (além de empatar na liderança em Redação), o Sul liderava em Ciências da Natureza e o Norte ocupava a quinta posição em todas as áreas.
 
 Entretanto, ainda não havíamos integrado as bases externas previstas no trabalho.
 
@@ -171,9 +175,9 @@ Entretanto, ainda não havíamos integrado as bases externas previstas no trabal
 
 ## Primeiras revisões. Quem realmente estamos analisando?
 
-Na Etapa 2, nosso foco passou a ser a interpretação visual, a integração das informações e a representatividade dos dados.
+Na Etapa 2, iniciada em outubro, nosso foco passou a ser a interpretação visual, a integração das informações e a representatividade dos dados.
 
-Antes de acrescentar novas bases, voltamos a algumas decisões da Etapa 1.
+Antes de acrescentar novas bases, voltamos a algumas decisões da Etapa 1 e passamos a explicitar quatro populações analíticas distintas para não misturar denominadores: o conjunto nacional abrangente, o recorte territorial com UF escolar, a amostra individual conjunta das quatro provas objetivas e o recorte específico da rede estadual.
 
 Uma das principais preocupações era verificar se os participantes com UF escolar conhecida possuíam características diferentes daqueles sem essa informação.
 
@@ -207,9 +211,9 @@ Em Matemática, no ano de 2023, todos os registros elegíveis com UF escolar con
 
 Esse resultado ajudou a explicar por que a população utilizada nas análises territoriais possuía um perfil específico.
 
-Também encontramos uma limitação nos dados de 2024. Nessa edição, as informações de inscrição e de resultados foram disponibilizadas em arquivos separados, sem uma chave pública comum que permitisse relacionar diretamente situação escolar e nota.
+Também encontramos uma limitação estrutural nos dados de 2024. Nessa edição, em razão da adequação à LGPD, as informações de inscrição e de resultados foram disponibilizadas em arquivos separados, sem uma chave pública comum que permitisse relacionar diretamente situação escolar, renda e nota, enquanto UF e escola passaram a ser preenchidas via Censo Escolar 2024.
 
-Por isso, mantivemos as análises nacionais de inscritos em 2024, mas não realizamos o mesmo cruzamento individual entre situação escolar e desempenho para essa edição.
+Por isso, mantivemos as análises nacionais de inscritos em 2024, mas não realizamos o mesmo cruzamento individual entre situação escolar, renda e desempenho para essa edição.
 
 ## Verificação da amostragem
 
@@ -295,21 +299,19 @@ Como os dados utilizados não identificavam essa informação de maneira compar�
 
 ## Mudanças na composição dos participantes
 
-Para investigar melhor as alterações nas notas entre edições, realizamos uma decomposição descritiva da média.
+Para investigar melhor as alterações nas notas entre edições, realizamos uma decomposição descritiva da média baseada no método simétrico de Kitagawa.
 
-A ideia era verificar como a mudança na participação relativa dos grupos de UF, rede de ensino e localização se relacionava com a mudança observada nas notas.
+A ideia era verificar como a mudança na participação relativa dos grupos de UF, rede de ensino e localização se relacionava com a mudança observada nas notas — especialmente porque, em Matemática com UF escolar informada, a participação da rede estadual saltou de 63,4% em 2023 para 73,7% em 2024.
 
-Na comparação de Matemática entre 2023 e 2024, considerando os grupos comparáveis com UF escolar conhecida, encontramos uma redução média de aproximadamente 26,5 pontos.
+Na comparação de Matemática entre 2023 e 2024, considerando os 153 grupos comparáveis de UF, rede e localização com pelo menos 30 participantes, encontramos uma redução média total de aproximadamente 26,52 pontos (de 547,03 para 520,51).
 
-Quando mantivemos a composição de 2023, a redução calculada foi de aproximadamente 12,6 pontos.
+Na decomposição simétrica, essa queda dividiu-se em aproximadamente -12,77 pontos associados ao desempenho interno dos grupos e -13,75 pontos associados à alteração na composição de redes e localizações.
 
-A diferença de 13,9 pontos correspondeu à parcela associada à alteração dos pesos desses grupos na decomposição.
-
-Esse procedimento ajudou a perceber que uma parte da mudança observada estava relacionada à composição da população analisada.
+Esse procedimento ajudou a perceber que mais da metade da mudança observada estava relacionada à composição da população analisada.
 
 Entretanto, a análise é descritiva. Não conseguimos afirmar o que provocou essas mudanças nem separar todos os fatores que poderiam estar envolvidos.
 
-## Perfis de desempenho nas diferentes áreas
+## Perfis de desempenho nas diferentes áreas e gradiente de renda
 
 Outra investigação que desenvolvemos foi comparar o desempenho da mesma pessoa nas quatro provas objetivas.
 
@@ -349,11 +351,13 @@ Também investigamos como esses perfis estavam distribuídos entre UFs e regiõe
 
 Entre as UFs com pelo menos 30 participantes na comparação, a proporção classificada como alta nos dois conjuntos variou de 12,4% no Piauí a 35,5% no Rio Grande do Sul.
 
-Para 2023, também conseguimos comparar os perfis por faixas de renda familiar declarada.
+Para o período homogêneo de 2020 a 2023, em que era possível vincular a renda familiar declarada às notas (254.976 inscrições com renda válida), observamos um gradiente socioeconômico muito forte. Em Matemática, a mediana do percentil saltou de 33,37 na faixa de até 1,5 salário mínimo para 75,9 na faixa acima de 4 salários mínimos — uma diferença de 42,5 pontos percentis, com comportamento semelhante nas demais provas objetivas.
 
-Na amostra estadual analisada, a proporção de participantes classificados como altos nos dois conjuntos foi de 16,9% na faixa de até 1,5 salário mínimo, 33,8% na faixa acima de 1,5 até 4 salários mínimos e 45,6% na faixa superior a 4 salários mínimos.
+Mesmo dentro de uma mesma faixa de renda, as diferenças entre redes de ensino permaneceram marcantes. Em Matemática, na faixa de até 1,5 salário mínimo, o percentil mediano foi de 30,67 na rede estadual e 29,71 na municipal, contra 53,82 na rede privada e 56,72 na federal.
 
-Esses resultados mostram diferenças entre os grupos observados, mas não permitem concluir que a renda seja a causa dessas diferenças.
+Da mesma forma, na amostra estadual de 2023, a proporção de participantes classificados como altos nos dois conjuntos foi de 16,9% na faixa de até 1,5 salário mínimo, 33,8% na faixa acima de 1,5 até 4 salários mínimos e 45,6% na faixa superior a 4 salários mínimos.
+
+Esses resultados mostram diferenças expressivas entre os grupos observados, mas não permitem concluir que a renda seja a causa isolada dessas diferenças.
 
 Também é importante lembrar que as classificações utilizam posições relativas dentro da distribuição de referência, e não limites oficiais de proficiência.
 
@@ -367,13 +371,15 @@ O objetivo era observar como as notas variavam para participantes com números s
 
 Essa análise foi realizada em nível nacional, incluindo registros com e sem UF escolar conhecida.
 
-Observamos diferenças na relação entre acertos e notas, mas isso não foi suficiente para afirmar que houve mudança no método de correção ou que essa seria a causa da queda de 2024.
+Observamos grande dispersão de notas para uma mesma quantidade de acertos. Em Matemática, por exemplo, entre participantes com exatamente 20 acertos, a média foi de 644,5 pontos em 2023 (amplitude de 293,6 pontos, indo de 408,0 a 701,6) e de 667,2 pontos em 2024 (amplitude de 248,4 pontos, indo de 460,5 a 708,9).
+
+Apesar dessas diferenças na relação entre acertos e notas, isso não foi suficiente para afirmar que houve mudança no método de correção ou que essa seria a causa da queda de 2024.
 
 Mantivemos essa análise como um complemento para compreender melhor as notas do exame.
 
-Também consideramos acontecimentos do período, como a pandemia e a ampliação das matrículas em tempo integral.
+Também consideramos acontecimentos do período, como a interrupção das aulas presenciais em 2020 e 2021, a criação do Programa Escola em Tempo Integral em julho de 2023 e ações locais de apoio ao acesso à prova em 2024.
 
-Entretanto, esses acontecimentos foram utilizados apenas como contexto. Não possuímos informações suficientes para medir seus efeitos individuais sobre os participantes.
+Entretanto, esses acontecimentos foram utilizados apenas como contexto. Não possuímos informações suficientes para medir seus efeitos individuais sobre os participantes nem para atribuir causalmente a queda de 2024 a um "lag da pandemia".
 
 ---
 
@@ -383,7 +389,7 @@ Entretanto, esses acontecimentos foram utilizados apenas como contexto. Não pos
 
 Depois das análises iniciais do ENEM, passamos a incorporar outras bases para investigar o contexto dos estados.
 
-Na versão atual, trabalhamos com quatro fontes principais.
+Trabalhamos com quatro fontes principais.
 
 **Microdados do ENEM:** utilizados para calcular notas, medianas, médias, percentis, contagens e características dos participantes.
 
@@ -393,7 +399,7 @@ Na versão atual, trabalhamos com quatro fontes principais.
 
 **Indicadores educacionais do Inep:** utilizados para acrescentar informações sobre formação docente, horas-aula e rendimento escolar, incluindo abandono.
 
-Também utilizamos o IPCA para comparar valores de renda em preços de uma mesma referência.
+Também utilizamos o IPCA para comparar valores de renda em preços de uma mesma referência (reais de 2024 e base 2020).
 
 A integração foi organizada para os anos de 2020 a 2024.
 
@@ -409,7 +415,7 @@ Antes das junções, verificamos se existiam chaves duplicadas e se todas as com
 
 Também conferimos se as junções preservavam a quantidade de linhas e as contagens originais do ENEM.
 
-Ao final, obtivemos uma base geral e uma base específica da rede estadual, cada uma com 675 linhas e 58 colunas.
+Ao final, obtivemos uma base geral (`base_territorial_2020_2024.csv`) e uma base específica da rede estadual (`base_rede_estadual_2020_2024.csv`), cada uma com 675 linhas e 58 colunas.
 
 As 675 linhas correspondem a 27 UFs, cinco anos e cinco áreas.
 
@@ -461,7 +467,7 @@ Construímos gráficos de dispersão e correlação, permitindo selecionar ano, 
 
 Uma das relações observadas foi entre renda domiciliar por pessoa e mediana de Matemática na rede estadual.
 
-Em 2024, encontramos uma correlação de Spearman de aproximadamente 0,75 entre as UFs.
+Em 2024, encontramos uma correlação de Spearman de aproximadamente 0,75 entre as UFs (variando entre 0,73 e 0,82 ao remover uma UF por vez).
 
 Isso significa que, naquele recorte, estados com renda mais elevada tendiam a ocupar posições mais altas também nas medianas de Matemática.
 
@@ -473,15 +479,15 @@ Além disso, passamos a comparar as mudanças anuais dentro das próprias UFs.
 
 Nessa análise, a relação entre a variação da renda e a variação das notas foi bem menos consistente, com correlações entre aproximadamente -0,27 e +0,26 nas transições observadas.
 
-Isso mostrou que comparar estados em um mesmo ano é diferente de comparar como esses estados mudaram ao longo do tempo.
+Isso mostrou que comparar estados em um mesmo ano é diferente de comparar como esses estados mudaram ao longo do tempo — um sinal importante que voltaria a aparecer de forma central na modelagem da Etapa 3.
 
 Também analisamos outros indicadores, como tempo integral, formação docente, abandono e infraestrutura.
 
 ## Verificações das associações
 
-Na parte final das análises, passamos a investigar melhor as relações encontradas.
+Na parte final das análises exploratórias da Etapa 2, passamos a investigar melhor a estabilidade das relações encontradas.
 
-Utilizamos diferentes medidas, incluindo as correlações de Pearson e Spearman e uma análise complementar baseada em distâncias.
+Utilizamos diferentes medidas, incluindo as correlações de Pearson e Spearman, uma análise complementar baseada em correlação de distâncias, testes de permutação intrarregionais com correção para múltiplos testes (FDR) e correlações parciais nos postos.
 
 Também verificamos se determinados resultados dependiam muito de uma única UF ou se mudavam ao considerar outras características dos estados.
 
@@ -489,74 +495,182 @@ Outro ponto foi a relação entre os próprios indicadores.
 
 Por exemplo, tempo integral e horas-aula apresentaram correlação de Spearman de aproximadamente 0,82 no recorte examinado.
 
-Isso mostrou que algumas variáveis podem carregar informações semelhantes.
-
-Essas verificações foram importantes para compreender melhor as relações observadas antes de considerar qualquer utilização futura dos indicadores.
-
-Ainda não avaliamos a importância dessas variáveis em um modelo preditivo.
+Isso mostrou que algumas variáveis carregavam informações muito parecidas, o que foi fundamental para evitar redundância quando passamos a selecionar os preditores da etapa seguinte.
 
 ---
 
-# Onde estamos atualmente
+# Fechamento da Etapa 2: desigualdade interna, rankings e granularidade
 
-Até o momento, concluímos uma série de análises descritivas e exploratórias e realizamos a integração de informações do ENEM com bases educacionais e socioeconômicas.
+## 5 de novembro. Consolidação e apresentação da Etapa 2
 
-Também revisamos a amostragem e investigamos limitações relacionadas à cobertura da UF escolar.
+Para encerrar a Etapa 2 e preparar a transição para a modelagem, consolidamos três análises de síntese.
 
-Passamos a compreender melhor como a população observada muda entre as edições e por que essas mudanças devem ser consideradas nas comparações de notas.
+### Desigualdade interna das notas por UF
 
-Aprofundamos as distribuições, analisamos diferenças entre estados, regiões, redes e localização, investigamos a queda de 2024 e construímos perfis de participantes com base no desempenho relativo nas quatro provas objetivas.
+Medimos a dispersão interna das notas dentro de cada estado ao longo de 2020 a 2024, usando a amplitude interquartil (`IQR`) e a dispersão interdecílica (`D90-10`).
 
-A integração das bases permitiu acrescentar informações sobre renda, infraestrutura, formação docente, abandono e tempo integral.
+As maiores amplitudes internas apareceram em Redação (`IQR` médio de 249,0 pontos e `D90-10` de 453,4) e Matemática (`IQR` de 166,5 e `D90-10` de 287,4), seguidas por Ciências Humanas (`IQR` de 122,5), Ciências da Natureza (`IQR` de 109,2) e Linguagens (`IQR` de 98,8).
 
-Com esses indicadores, conseguimos estudar associações entre as características dos estados e os resultados do ENEM, verificando também se elas permaneciam semelhantes entre anos e áreas.
+Entre as 27 UFs, a associação entre nível mediano e dispersão interna foi moderada e limítrofe (Spearman de 0,339, `p = 0,083`), reforçando que estados com medianas elevadas não são necessariamente mais homogêneos por dentro.
 
-Uma das principais conclusões do nosso processo até aqui é que precisamos ter cuidado com aquilo que os dados realmente permitem afirmar.
+### Ranking multidimensional e análise de sensibilidade
 
-Encontrar uma correlação não significa identificar uma causa. Da mesma forma, observar uma queda nas notas não permite atribuí-la automaticamente à pandemia, à TRI ou a alguma política educacional.
+Construímos um índice de desempenho relativo de 0 a 100 reunindo as 25 combinações de cinco áreas e cinco edições, usando postos médios para evitar desempates artificiais.
 
-Também percebemos que existem diferenças entre investigar as características individuais dos participantes e investigar as condições médias dos estados.
+No ranking geral (todas as redes), lideraram Minas Gerais (95,15), São Paulo (88,23), Rio de Janeiro (85,92), Santa Catarina (85,85) e Rio Grande do Sul (81,15), enquanto Ceará (14,31), Maranhão (7,77) e Amazonas (4,23) ocuparam as últimas posições.
 
-Essas duas abordagens aparecem no nosso trabalho, mas não devem ser confundidas.
+Quando restringimos a comparação à rede estadual, o Rio Grande do Sul passou à primeira posição (89,92), seguido por São Paulo (88,92), Santa Catarina (88,77) e Minas Gerais (85,38). A concordância entre o ranking geral e o da rede estadual foi alta (Spearman de 0,899 e erro absoluto médio de 2,78 posições), mas ainda revelou mudanças relevantes para alguns estados.
 
-## Preparação para a próxima etapa
+Testamos a robustez desse índice em 13 cenários de sensibilidade — comparando com um escore padronizado robusto (`ρ = 0,998`), removendo uma área por vez (`ρ` entre 0,983 e 0,999) e removendo um ano por vez (`ρ` entre 0,992 e 0,998). O ordenamento se manteve muito estável.
 
-Na parte final do notebook, começamos apenas a organizar as informações que poderão ser utilizadas posteriormente.
+Na síntese regional calculada diretamente sobre os participantes, a sequência de 2020 a 2024 foi Sudeste (índice 97,00; mediana média de 563,14), Sul (70,00; 553,90), Centro-Oeste (51,50; 538,68), Nordeste (31,50; 518,98) e Norte (0,00; 504,65).
 
-A possibilidade considerada é investigar se indicadores socioeconômicos e escolares ajudam a prever a mediana do ENEM da rede estadual por UF e área.
+### Auditoria de granularidade
 
-Para isso, preparamos uma tabela preliminar com 540 combinações que relacionam anos consecutivos, incluindo a mediana e características observadas no ano anterior.
+Antes de iniciar a modelagem, construímos uma matriz programática verificando a disponibilidade oficial de 11 variáveis nos níveis estadual, municipal e escolar entre 2020 e 2024.
 
-Também registramos quais informações ainda precisam ter suas datas de publicação verificadas antes de serem utilizadas em uma previsão.
-
-Essa preparação faz parte do encerramento da Etapa 2.
-
-**Ainda não iniciamos o treinamento ou a avaliação de modelos.** Portanto, não temos resultados de previsão, medidas de erro ou conclusões sobre quais atributos realmente melhoram o desempenho de um algoritmo.
-
-Essas questões pertencem à próxima etapa do projeto.
-
-Por enquanto, nosso trabalho está concentrado em compreender os dados, explicar as análises realizadas, verificar suas limitações e organizar as informações que poderão ser utilizadas posteriormente.
-
-## Considerações sobre o desenvolvimento até aqui
-
-Quando começamos o trabalho, nossa ideia era investigar como renda e condições escolares poderiam estar relacionadas às notas do ENEM.
-
-A partir das orientações do professor, começamos pela preparação dos microdados e pelas distribuições das notas.
-
-Conforme avançamos, percebemos que não bastava comparar médias ou medianas entre estados. Precisávamos entender melhor como as notas estavam distribuídas e quem estava sendo considerado em cada comparação.
-
-A mudança para a UF da escola também trouxe uma questão importante sobre a cobertura dos dados. Ao investigar esse problema, encontramos diferenças entre os participantes com e sem essa informação, o que ajudou a compreender algumas limitações das análises territoriais.
-
-Na Etapa 2, ampliamos as perguntas e incorporamos outras fontes de informação. Isso permitiu observar características socioeconômicas e educacionais que não estavam presentes nas primeiras análises.
-
-Também conseguimos aprofundar algumas questões levantadas pelo professor, principalmente sobre a queda das notas em 2024, as diferenças entre redes de ensino, os formatos das distribuições e a relação entre desempenho nas diferentes áreas.
-
-Nem todas as hipóteses puderam ser investigadas completamente. Algumas dependem de informações individuais que não estão disponíveis ou de dados mais específicos sobre escolas, políticas públicas e participação no exame.
-
-Mesmo assim, conseguimos avançar na compreensão do problema e identificar quais resultados são sustentados pelos dados que temos.
-
-**Nosso trabalho permanece na Etapa 2.** O objetivo agora é finalizar a interpretação das análises, organizar melhor as explicações e deixar claras as limitações e as informações que poderão ser aproveitadas na próxima etapa.
+Essa auditoria confirmou que descer para o nível escolar ou municipal introduziria lacunas severas e quebras de comparabilidade em 2024. Por isso, consolidamos a decisão metodológica de conduzir a Etapa 3 em um painel estadual balanceado com as 27 UFs, registrando recortes municipais, escolares e escolaridade dos pais (`Q001/Q002`) como agenda futura.
 
 ---
 
-*Nota sobre as datas: os registros de 6 e 13 de agosto correspondem às primeiras anotações do grupo. Os marcos de 20 e 27 de agosto e 3 de setembro foram utilizados para organizar retrospectivamente a evolução da Etapa 1. Algumas decisões foram revisadas e consolidadas depois dessas datas.*
+# Desenvolvimento da Etapa 3: modelagem multivariada e agrupamentos
+
+## 12 de novembro. Definição da base, seleção de atributos e diagnóstico multivariado
+
+Com a base integrada auditada, iniciamos a Etapa 3 para responder de forma sistemática o quanto as características socioeconômicas, educacionais e de infraestrutura ajudam a explicar e estimar as medianas estaduais do ENEM.
+
+Definimos a **rede estadual** (`base_estadual`, com 675 linhas — 135 UF-anos por área — sem duplicatas nem valores ausentes) como foco principal, mantendo o universo de todas as redes (`base_integrada`) como referência complementar.
+
+A variável-alvo escolhida foi a **mediana** estadual, modelada separadamente para cada uma das cinco áreas do conhecimento, uma vez que Redação e as provas objetivas apresentaram comportamentos distintos desde as etapas anteriores.
+
+### Seleção dos seis preditores estruturais
+
+Para evitar redundâncias como a observada entre tempo integral e horas-aula, selecionamos seis indicadores organizados em três blocos conceituais:
+
+- **Bloco Socioeconômico:** renda domiciliar per capita em reais de 2024 pelo IPCA (média de R$ 1.592,60).
+- **Bloco Educacional:** proporção de matrículas em tempo integral (média de 18,21%), percentual de docentes com formação adequada (67,95%) e taxa de abandono no Ensino Médio (4,63%).
+- **Bloco de Infraestrutura:** percentual de escolas estaduais com internet disponível aos alunos (66,82%) e percentual de escolas com laboratório de ciências (41,70%).
+
+### Diagnóstico de colinearidade e estrutura de variância
+
+Antes de ajustar qualquer modelo, avaliamos a multicolinearidade e a decomposição da variância desses seis indicadores.
+
+Todos apresentaram fatores de inflação da variância (`VIF`) baixos, variando de 1,17 (abandono) a 1,65 (renda), indicando ausência de colinearidade problemática entre os atributos escolhidos.
+
+Ao separar a variância total em componente **entre estados** e componente **dentro de cada estado ao longo do tempo**, apareceu um padrão decisivo: exceto pela taxa de abandono (39,0% entre-UF e 61,0% intra-UF), entre **79% e 92%** da variância dos demais indicadores é estrutural, concentrada nas diferenças entre UFs (91,7% em renda e laboratório de ciências, 88,7% em tempo integral, 84,8% em formação docente e 79,1% em internet).
+
+## 19 de novembro. Validação fora da amostra (LOGO), experimento M0–M5 e comparação de algoritmos
+
+Um dos principais cuidados da Etapa 3 foi evitar qualquer vazamento de dados (*data leakage*) e testar se os modelos realmente generalizavam para estados não vistos durante o treinamento.
+
+### Protocolo Leave-One-Group-Out (LOGO)
+
+Em vez de sortear observações aleatoriamente — o que misturaria anos diferentes do mesmo estado entre treino e teste —, adotamos validação cruzada **Leave-One-Group-Out (LOGO)** agrupada por `UF_ESCOLA`, formando 27 dobras.
+
+Em cada dobra, um estado inteiro fica fora do treinamento para ser avaliado como teste, e toda a preparação (padronização das variáveis, criação de dummies de edição e escolha interna de hiperparâmetros via `GroupKFold`) ocorre estritamente dentro das 26 UFs de treino.
+
+### Experimento progressivo M0 a M5
+
+Para medir o papel de cada conjunto de variáveis, comparamos seis especificações crescentes usando Regressão Ridge sob o protocolo LOGO: apenas dummies de ano (`M0`), bloco socioeconômico (`M1`), bloco educacional (`M2`), infraestrutura (`M3`), educacional + infraestrutura (`M4`) e modelo completo com todos os blocos (`M5`).
+
+Os resultados de `R²` fora da amostra revelaram uma divisão clara entre as provas objetivas e a Redação:
+
+- Nas **quatro provas objetivas**, o modelo baseado apenas no bloco socioeconômico (`M1`) obteve desempenho fora da amostra superior ao modelo completo (`M5`): Linguagens (`0,735` vs. `0,675`), Ciências Humanas (`0,636` vs. `0,556`), Ciências da Natureza (`0,547` vs. `0,490`) e Matemática (`0,439` vs. `0,373`).
+- Em **Redação**, o comportamento inverteu-se: o bloco educacional (`M2`) liderou com `R²` de `0,663`, praticamente empatado com o modelo completo (`M5 = 0,661`) e acima do modelo socioeconômico isolado (`M1 = 0,591`).
+
+### Comparação entre famílias de algoritmos
+
+Na especificação completa (`M5`), comparamos quatro algoritmos sob o mesmo protocolo LOGO: regressão linear (`OLS`), `Ridge`, `ElasticNet` e `Random Forest`.
+
+O **Random Forest** alcançou os melhores resultados fora da amostra em Ciências Humanas (`R² = 0,662`), Ciências da Natureza (`0,569`) e Matemática (`0,499`), sugerindo relações não lineares ou interações entre os indicadores contextuais nessas áreas.
+
+Já os modelos lineares lideraram em Linguagens (`OLS = 0,676` e `Ridge = 0,675`) e, com margem ampla, em Redação (`OLS` e `Ridge = 0,661`, frente a `0,457` do Random Forest).
+
+Para ilustrar o funcionamento prático da predição fora da amostra, inspecionamos o caso de São Paulo em Matemática de 2024 no modelo `M5 OLS` treinado exclusivamente nas outras 26 UFs: a mediana observada foi de 491,10 pontos e a estimada foi de 487,64 pontos, resultando em um resíduo de +3,46 pontos.
+
+## 26 de novembro. Contribuição incremental, efeitos fixos em painel e análise de resíduos
+
+Com os modelos validados fora da amostra, passamos a investigar o peso individual dos blocos, a diferença entre efeitos estruturais e temporais e os estados que se afastavam sistematicamente das previsões.
+
+### Contribuição incremental e coeficientes padronizados
+
+Para testar se cada bloco realmente adicionava poder preditivo sobre os demais, comparamos `M5` com modelos reduzidos na Regressão Ridge, estimando incerteza por bootstrap clusterizado por UF (1.000 reamostragens).
+
+O bloco **Socioeconômico** concentrou os maiores ganhos reais fora da amostra nas quatro objetivas, elevando o `R²` em `+0,383` em Linguagens, `+0,328` em Ciências Humanas, `+0,326` em Ciências da Natureza e `+0,223` em Matemática, com reduções no erro absoluto médio (`MAE`) entre 18,8% e 35,5%.
+
+Nos coeficientes padronizados de `M5` (variação esperada em pontos para cada aumento de um desvio-padrão no indicador):
+
+- A **renda domiciliar per capita** liderou nas quatro provas objetivas: `+16,12` em Linguagens, `+15,57` em Matemática, `+15,12` em Ciências Humanas e `+8,93` em Ciências da Natureza.
+- O **tempo integral** assumiu o protagonismo em **Redação** (`+8,85` pontos por desvio-padrão, acima dos `+4,46` da renda).
+- A **internet para alunos** manteve sinal positivo em todas as áreas, com maior destaque em Matemática (`+5,60`).
+
+### Painel Pooled vs. Efeitos Fixos Bidirecionais (TWFE)
+
+Na Etapa 2, já havíamos percebido que correlacionar estados no mesmo ano produzia resultados muito diferentes de correlacionar variações anuais dentro de cada estado. Na Etapa 3, formalizamos essa investigação comparando regressões agrupadas (*Pooled*) com modelos em painel de efeitos fixos bidirecionais (*Two-Way Fixed Effects*, controlando simultaneamente características fixas de cada UF e choques de cada ano).
+
+Enquanto o `R² Pooled` foi elevado — variando de `0,658` em Matemática a `0,816` em Linguagens — e o `R² Total` com efeitos fixos situou-se entre `0,901` e `0,979`, o **`R² Within` do modelo TWFE foi muito baixo, ficando entre `0,039` e `0,093`**.
+
+Esse contraste consolidou um dos principais achados do projeto: a associação dos seis indicadores com a mediana estadual do ENEM é **primordialmente estrutural (entre estados)**. No horizonte curto de cinco anos (2020 a 2024), oscilações anuais desses indicadores dentro de uma mesma UF explicam muito pouco da variação das notas.
+
+### Análise de resíduos fora da amostra
+
+Retomando uma curiosidade registrada desde a primeira reunião de 6 de agosto — identificar resultados que fugissem do esperado pelo contexto —, analisamos sistematicamente os resíduos fora da amostra (`e = observado − estimado`) no modelo `M5 Ridge`, considerando a média nas cinco áreas e a persistência do sinal ao longo do período.
+
+Entre os **maiores resíduos positivos persistentes**, destacaram-se Minas Gerais (`+21,26` pontos, persistência de 96%), Pernambuco (`+20,16`, 96%), Espírito Santo (`+14,59`, 100%), Santa Catarina (`+13,42`, 100%) e São Paulo (`+12,49`, 92%, embora tenha recuado para `+1,88` em 2024).
+
+Na ponta oposta, entre os **maiores resíduos negativos**, apareceram Distrito Federal (`-29,43` pontos, persistência de 92%), Tocantins (`-15,51`, 100%), Ceará (`-13,98`, 92%, revertendo para `+0,43` em 2024), Alagoas (`-13,52`, 96%) e Piauí (`-12,15`, 88%).
+
+Mantivemos, porém, o rigor interpretativo adotado desde o início do projeto: resíduos fora da amostra captam fatores não observados nos seis indicadores (como seletividade dos participantes, taxa de participação e composição do público da rede estadual), e **não** devem ser interpretados como uma medida causal de "eficiência" das redes de ensino.
+
+## 3 de dezembro. Agrupamentos territoriais sem circularidade
+
+Outro objetivo levantado ainda em agosto era verificar se os estados brasileiros se organizavam em grupos com perfis semelhantes.
+
+Para construir esses agrupamentos de maneira metodologicamente correta, estabelecemos uma **regra estrita de anti-circularidade**: nenhuma nota, mediana, ranking ou resíduo do ENEM participou da padronização, da redução dimensional ou da formação dos clusters.
+
+Trabalhamos exclusivamente com as médias de 2020 a 2024 dos seis indicadores contextuais para as 27 UFs — após verificar que essas médias eram altamente estáveis em relação ao recorte 2020–2023 (correlações entre `0,985` e `0,999`).
+
+### Redução dimensional com PCA
+
+Aplicando a Análise de Componentes Principais (`PCA`) sobre o espaço contextual padronizado, os dois primeiros componentes explicaram **64,0%** da variância total:
+
+- **`PC1` (39,1%, autovalor 2,44):** sintetizou o eixo estrutural de infraestrutura, formação docente e renda — com cargas positivas para internet (`+0,523`), laboratório de ciências (`+0,518`), formação docente (`+0,442`) e renda (`+0,438`), e carga negativa para abandono (`-0,268`).
+- **`PC2` (24,9%, autovalor 1,55):** captou a dimensão de oferta de tempo integral (`+0,725`) e menor abandono (`-0,464`) contrapostos à renda (`-0,389`), evidenciando o movimento específico de expansão do ensino em tempo integral em estados do Nordeste.
+
+### Escolha do número de grupos, sensibilidade e agrupamento por consenso
+
+Avaliamos partições para `K` de 2 a 5 usando agrupamento hierárquico de Ward e K-Means.
+
+A solução com **`K = 3`** destacou-se no conjunto dos critérios: maximizou o índice de Silhueta tanto em Ward (`0,237`) quanto em K-Means (`0,234`), maximizou o índice de Calinski-Harabasz (`8,91`), produziu grupos equilibrados (6, 8 e 13 UFs), apresentou alta concordância entre os dois algoritmos (`ARI = 0,760`) e forte estabilidade temporal frente ao recorte 2020–2023 (`ARI = 0,875`), com corte no dendrograma de Ward em distância aproximada de `6,57`.
+
+Na análise de sensibilidade à remoção de estados extremos (Ward com `K = 3`), retirar Pernambuco, Ceará ou Rio Grande do Sul manteve a partição exatamente idêntica (`ARI = 1,000`). Por outro lado, retirar o Distrito Federal (`ARI = 0,511`) ou o Acre (`ARI = 0,536`) deslocou fronteiras intermediárias — um sinal importante de que os estados brasileiros se distribuem mais como um **gradiente contínuo** de condições do que como blocos completamente separados.
+
+Para quantificar formalmente essa estabilidade, implementamos o **agrupamento por consenso** (Monti et al., 2003), realizando 200 subamostragens de 80% das UFs (22 estados por iteração, com semente fixa), garantindo ao menos 113 co-amostragens para cada par de estados e avaliando a matriz de co-associação por consenso intra-cluster, inter-cluster e proporção de agrupamentos ambíguos (`PAC`).
+
+## 10 de dezembro. Consolidação e apresentação da Etapa 3
+
+Na apresentação final, reunimos os resultados integrados das três etapas no notebook consolidado (`ENEM_2020_2024_Etapa3.ipynb`), conectando os agrupamentos contextuais obtidos sem circularidade à caracterização pós-hoc frente aos resultados do ENEM e arquivando todas as tabelas de auditoria e modelagem nas pastas `dados/` e `resultados_etapa3/`.
+
+---
+
+# Onde chegamos ao final do projeto
+
+Ao longo das três etapas, saímos de uma pergunta ampla sobre desigualdades educacionais no Brasil e construímos um fluxo completo, auditável e reproduzível — indo dos microdados brutos do ENEM até modelos multivariados validados fora da amostra e agrupamentos territoriais sem circularidade.
+
+Na **Etapa 1**, estabelecemos critérios transparentes de elegibilidade, padronizamos a amostra estratificada de 10% (validada contra o universo completo), substituímos o foco exclusivo na média por medidas robustas e mapeamos a distribuição estadual e regional de 2020 a 2024.
+
+Na **Etapa 2**, aprofundamos o olhar sobre quem está realmente representado nos dados. Diagnosticamos a quebra estrutural de 2024 associada à LGPD e ao preenchimento via Censo Escolar, mostramos com a decomposição de Kitagawa que mais da metade da queda aparente em Matemática de 2023 para 2024 veio de mudança na composição das redes, quantificamos o gradiente individual de renda de 2020 a 2023, investigamos a TRI e construímos o painel integrado com Censo Escolar, PNAD Contínua e Indicadores Educacionais do Inep.
+
+Na **Etapa 3**, confirmamos de forma rigorosa — sem vazamento de dados — que a renda domiciliar per capita é o principal preditor fora da amostra das medianas estaduais nas quatro provas objetivas, enquanto o tempo integral ganha protagonismo específico em Redação. Mostramos ainda, pelo contraste entre modelos agrupados e efeitos fixos bidirecionais (`TWFE`), que essas relações operam primordialmente no nível estrutural entre estados, e não em variações anuais de curto prazo. Por fim, mapeamos resíduos persistentes fora da amostra e agrupamos as 27 UFs exclusivamente por suas condições contextuais, revelando um gradiente territorial contínuo com três perfis principais.
+
+## Limitações reconhecidas e agenda futura
+
+Uma das aprendizagens mais importantes do projeto foi reconhecer com clareza até onde os dados permitem ir.
+
+- **Associação não é causalidade:** nem as correlações da Etapa 2, nem os coeficientes padronizados ou os resíduos da Etapa 3 provam efeito causal isolado de renda, infraestrutura ou gestão estadual.
+- **Limites de agregação e cobertura:** os modelos operam no nível de UF (27 estados, 5 anos) e dependem da população com UF escolar informada, cuja cobertura mudou substancialmente em 2024.
+- **Próximos passos naturais:** incorporar a escolaridade dos pais (`Q001` e `Q002`) nos microdados individuais de 2020 a 2023, explorar recortes municipais e escolares nos períodos em que houver comparabilidade oficial e acompanhar edições futuras do ENEM sob o novo padrão de divulgação pós-2024 para ampliar a janela temporal da análise em painel.
+
+---
+
+*Nota sobre as datas: os registros de 6 e 13 de agosto correspondem às primeiras anotações do grupo. Os demais marcos acompanham o calendário de aulas e apresentações da disciplina (`17/09` para a Etapa 1, `05/11` para a Etapa 2 e `10/12` para a Etapa 3), organizando retrospectivamente a consolidação metodológica de cada fase no notebook final.*
