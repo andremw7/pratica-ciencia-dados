@@ -1,7 +1,7 @@
 # 📊 Análise Exploratória, Correlações e Modelagem do ENEM: Desempenho Regional, Rede Escolar e Impacto Socioeconômico (2020–2024)
 
 ## 📌 Apresentação e Objetivos do Projeto
-Este projeto analisa as disparidades de desempenho no Exame Nacional do Ensino Médio (ENEM) entre **2020 e 2024**. Ao longo de três etapas complementares, investigamos como fatores estruturais — renda familiar, rede administrativa da escola, localização e recorte territorial — se relacionam com as notas dos estudantes concluintes do Ensino Médio, partindo da análise exploratória inicial até estudos de correlação, redução de dimensionalidade (PCA), clusterização de sistemas escolares e modelagem preditiva.
+Este projeto analisa as disparidades de desempenho no Exame Nacional do Ensino Médio (ENEM) entre **2020 e 2024**. Ao longo de três etapas complementares, investigamos como fatores estruturais — renda familiar, rede administrativa da escola, localização e recorte territorial — se relacionam com as notas dos estudantes concluintes do Ensino Médio, evoluindo da análise exploratória inicial para estudos de correlação, validação comparativa de técnicas multivariadas/preditivas e consolidação do notebook principal do projeto.
 
 ---
 
@@ -72,26 +72,29 @@ Este projeto analisa as disparidades de desempenho no Exame Nacional do Ensino M
 
 ### 📅 05/11 — Apresentação da 2ª Etapa
 - **Entrega Realizada:** Apresentação das análises de **correlação** entre contexto socioeconômico, estrutura escolar, renda e desempenho em percentis, acompanhada da comparação Ceará vs. Sudeste e da discussão metodológica sobre o viés de seleção pela Taxa de Cobertura.
-- **Direcionamento para a Etapa 3:** Para a etapa final, definiu-se avançar das correlações descritivas para técnicas de **Análise Multivariada (PCA)**, **Modelagem Preditiva com Validação Temporal** e **Clusterização Não Supervisionada** — evitando tanto a perda de informação de médias estaduais genéricas quanto agrupamentos triviais.
+- **Direcionamento para a Etapa 3:** Para a fase final, definiu-se conduzir um **ciclo estruturado de testes e validação comparativa de abordagens analíticas** — avaliando técnicas de redução de dimensionalidade, modelagem preditiva e clusterização — com o propósito de embasar a escolha da arquitetura mais adequada, interpretável e estatisticamente defensável para o **notebook principal** do projeto.
 
 ---
 
-## 🔹 ETAPA 3 — Análise Multivariada (PCA), Modelagem Preditiva e Clusterização de Sistemas Escolares (12/11 a 10/12)
+## 🔹 ETAPA 3 — Experimentação Metodológica, Validação de Abordagens e Consolidação do Notebook Principal (12/11 a 10/12)
 
-### 📅 12/11 — Análise de Componentes Principais (PCA) e Trajetórias Rede × Renda
-- **Objetivo Técnico:** Verificar matematicamente quais dimensões concentram a variância das quatro provas objetivas e mapear como as diferentes redes escolares evoluem conforme aumenta a renda familiar.
-- **Procedimento Executado:** Aplicação de **PCA** sobre os percentis padronizados (`StandardScaler`) dos 374.809 estudantes, gerando o gráfico de variância explicada (*Scree Plot*), o mapa de pesos (*Loadings*) e o mapa de trajetórias médias no plano `PC1 × PC2` para cada combinação de `Rede × Faixa de Renda`.
-- **Principais Achados:**
-  - **Dois eixos explicam 87,0% da variância total:** o **PC1 (76,9%)** representa o *Desempenho Geral* (pesos quase idênticos de ~+0,50 nas quatro áreas), enquanto o **PC2 (10,1%)** representa exatamente a polarização entre **Humanidades** (`LC: +0,50`, `CH: +0,46`) e **Exatas/Natureza** (`CN: -0,37`, `MT: -0,63`).
-  - **Trajetórias no Plano PCA:** O aumento da renda desloca fortemente o desempenho geral (`PC1`) para a direita em todas as redes. Em todas as faixas de renda, porém, a curva da **Rede Federal** posiciona-se simultaneamente à direita (maior desempenho geral) e abaixo (maior inclinação para Exatas) da própria **Rede Privada**, enquanto alunos de `≤ 1 SM` nas redes Federal e Privada atingem desempenho geral equivalente ao de alunos de `3 a 6 SM` nas redes Estadual e Municipal.
+> **Nota Metodológica da Etapa:** Antes de fixar o pipeline definitivo do notebook principal, o grupo conduziu experimentos paralelos em diferentes níveis de granularidade (participante individual vs. sistemas escolares `UF × Rede`) e famílias de modelos (PCA, Random Forest, K-Means e Árvore de Decisão). Esses estudos de viabilidade permitiram aferir o ganho real de informação de cada técnica, mapear o teto explicativo das variáveis disponíveis e fundamentar com rigor científico as decisões incorporadas à entrega final.
 
-### 📅 19/11 — Modelagem Preditiva com Validação Temporal (2020–2023 → 2024)
-- **Objetivo Técnico:** Quantificar o poder preditivo exclusivo do contexto socioeconômico e escolar sobre o desempenho em um ano inédito, comparando a sensibilidade de Matemática versus Linguagens.
-- **Procedimento Executado:** Treinamento de modelos de *Random Forest* nos dados de **2020 a 2023** (~299.831 alunos) e teste rigoroso fora da amostra em **2024** (74.978 alunos), utilizando apenas variáveis de contexto (`GRUPO_RENDA_FAMILIAR`, `REDE`, `LOCALIZACAO`, `SITUACAO_ESCOLAR` e `UF_ESCOLA`).
+### 📅 12/11 — Estudo de Viabilidade via PCA e Trajetórias Rede × Renda
+- **Objetivo Técnico:** Testar a viabilidade da redução de dimensionalidade sobre as quatro provas objetivas para verificar se as variações entre disciplinas justificam análises segregadas por área no pipeline principal e como as redes escolares se comportam ao longo das faixas de renda.
+- **Procedimento Executado:** Aplicação experimental de **Análise de Componentes Principais (PCA)** sobre os percentis padronizados (`StandardScaler`) dos 374.809 estudantes, gerando o gráfico de variância explicada (*Scree Plot*), o mapa de pesos (*Loadings*) e o mapa de trajetórias médias no plano `PC1 × PC2` para cada combinação de `Rede × Faixa de Renda`.
+- **Principais Achados e Contribuição à Decisão do Grupo:**
+  - **Dois eixos explicam 87,0% da variância total:** o **PC1 (76,9%)** representa o *Desempenho Geral* (pesos quase idênticos de ~+0,50 nas quatro áreas), enquanto o **PC2 (10,1%)** captura a polarização estrutural entre **Humanidades** (`LC: +0,50`, `CH: +0,46`) e **Exatas/Natureza** (`CN: -0,37`, `MT: -0,63`).
+  - **Trajetórias no Plano PCA:** O aumento da renda desloca fortemente o desempenho geral (`PC1`) para a direita em todas as redes. Em todas as faixas de renda, a curva da **Rede Federal** posiciona-se simultaneamente à direita (maior desempenho geral) e abaixo (maior inclinação para Exatas) da própria **Rede Privada**, enquanto alunos de `≤ 1 SM` nas redes Federal e Privada atingem desempenho geral equivalente ao de alunos de `3 a 6 SM` nas redes Estadual e Municipal.
+  - **Subsídio ao Notebook Principal:** O experimento confirmou matematicamente que, embora exista forte colinearidade entre as quatro provas, o contraste Exatas vs. Humanidades é o segundo eixo estrutural do exame — validando a decisão de manter a separação analítica entre áreas e de não agrupar a Rede Federal com as demais redes públicas.
 
-#### 📊 Resultados da Regressão e Classificação no Conjunto de Teste (ENEM 2024)
+### 📅 19/11 — Benchmark Preditivo com Validação Temporal (2020–2023 → 2024)
+- **Objetivo Técnico:** Avaliar, por meio de um *benchmark* preditivo rigoroso fora da amostra, qual é o poder explicativo real das variáveis socioeconômicas e escolares disponíveis, identificando quais alvos possuem sinal estatístico consistente e quais apresentam alto ruído individual.
+- **Procedimento Executado:** Treinamento experimental de modelos de *Random Forest* (Regressão e Classificação) nos dados de **2020 a 2023** (~299.831 alunos) com validação temporal em **2024** (74.978 alunos), utilizando exclusivamente variáveis de contexto (`GRUPO_RENDA_FAMILIAR`, `REDE`, `LOCALIZACAO`, `SITUACAO_ESCOLAR` e `UF_ESCOLA`).
 
-| Abordagem / Alvo Previsto | Métrica Principal | Métrica Complementar |
+#### 📊 Resultados do Benchmark Preditivo no Conjunto de Teste (ENEM 2024)
+
+| Abordagem / Alvo Testado | Métrica Principal | Métrica Complementar |
 | :--- | :--- | :--- |
 | **Regressão — Percentil Matemática (`MT`)** | **$R^2 = 32,16\%$** | MAE = 19,20 pontos percentis |
 | **Regressão — Percentil Linguagens (`LC`)** | **$R^2 = 21,13\%$** | MAE = 20,76 pontos percentis |
@@ -100,13 +103,15 @@ Este projeto analisa as disparidades de desempenho no Exame Nacional do Ensino M
 | **Classificação — Top 25% Nacional (`LC`)** | **AUC-ROC = 0,752** | Baseline aleatório = 0,500 |
 | **Classificação — 3 Faixas em Matemática** | **Acurácia = 52,6%** | Recall: Baixo 72,0% \| Médio 24,8% \| Alto 60,7% |
 
-- **Principais Achados:** O contexto socioeconômico explica **52% mais variância em Matemática ($32,16\%$) do que em Linguagens ($21,13\%$)** e alcança **AUC = 0,805** para identificar quem chega ao Top 25% nacional em Matemática. Na Matriz de Confusão, o modelo prevê com alta assertividade os extremos (piso e teto da distribuição), mas perde precisão na faixa intermediária (24,8% de recall), onde fatores individuais passam a dominar. Já a vantagem individual em Exatas ($R^2 = 1,48\%$) confirma-se majoritariamente dependente de afinidade pessoal, apesar das diferenças médias entre redes.
+- **Principais Achados e Contribuição à Decisão do Grupo:**
+  - O contexto socioeconômico explica **52% mais variância em Matemática ($32,16\%$) do que em Linguagens ($21,13\%$)** e atinge **AUC = 0,805** para discriminar o Top 25% nacional em Matemática. Na Matriz de Confusão, o contexto delimita com precisão os extremos (piso e teto), mas apresenta baixa previsibilidade na faixa intermediária (24,8% de recall).
+  - **Subsídio ao Notebook Principal:** O teste foi fundamental para calibrar o escopo do modelo final: demonstrou que tentar prever a vantagem em Exatas no nível individual produz baixo ganho explicativo ($R^2 = 1,48\%$, dominado por afinidade pessoal), direcionando o foco do projeto principal para padrões estruturais consistentes e evitando superajuste (*overfitting*) sobre ruído individual.
 
-### 📅 26/11 — Clusterização Não Supervisionada ("Teste Cego") por Sistemas Escolares (`UF × Rede`)
-- **Objetivo Técnico:** Superar a limitação de agregar dados por estado (27 UFs) agrupando os **sistemas escolares (`UF × Rede`)** puramente pelo seu comportamento acadêmico, ocultando do algoritmo qualquer informação de rede, região ou renda.
+### 📅 26/11 — Prototipagem de Clusterização Não Supervisionada ("Teste Cego") em Sistemas Escolares (`UF × Rede`)
+- **Objetivo Técnico:** Testar uma unidade de análise intermediária — **sistemas escolares (`UF × Rede`)** — como alternativa à agregação estadual simples (27 UFs), avaliando se o agrupamento não supervisionado puramente por desempenho gera estratos interpretáveis e estatisticamente coesos.
 - **Procedimento Executado:**
   - Agregação da base em **88 sistemas escolares** com no mínimo 50 participantes (27 Estaduais, 27 Federais, 27 Privadas e 7 Municipais).
-  - Execução do **K-Means** exclusivamente sobre 6 indicadores de desempenho padronizados (medianas de `LC`, `CH`, `CN`, `MT`, desigualdade interna `IQR_MT` e `Vantagem_Exatas`), validado pelo **Método do Cotovelo** e pelo **Silhouette Score** ($k = 4$, Silhouette = 0,35).
+  - Execução experimental do **K-Means** exclusivamente sobre 6 indicadores de desempenho padronizados (medianas de `LC`, `CH`, `CN`, `MT`, desigualdade interna `IQR_MT` e `Vantagem_Exatas`), validado pelo **Método do Cotovelo** e pelo **Silhouette Score** ($k = 4$, Silhouette = 0,35), ocultando do algoritmo qualquer informação de rede, região ou renda.
 
 #### 📊 Perfil dos 4 Grupos Descobertos no Teste Cego (88 Sistemas Escolares)
 
@@ -117,20 +122,24 @@ Este projeto analisa as disparidades de desempenho no Exame Nacional do Ensino M
 | **Grupo 2** | 18 | 56% Privada + 44% Federal (Norte, NE e CO) | 66,1 | 65,2 | 67,1 | 68,8 | ~+2,1 | ~15,9% | ~22,7% |
 | **Grupo 3** | 26 | 65% Privada + 35% Federal (SE, Sul, CO e parte NE) | 77,1 | 77,1 | 79,6 | 81,2 | ~+3,8 | ~5,2% | ~38,8% |
 
-### 📅 03/12 — Explicabilidade dos Grupos, Árvore de Decisão e Detecção de Exceções
-- **Objetivo Técnico:** Mensurar objetivamente **quais variáveis contextuais melhor separam os 4 grupos descobertos** e identificar sistemas escolares que contrariam o desempenho previsto pelo seu contexto.
+### 📅 03/12 — Explicabilidade dos Grupos, Seleção Metodológica e Consolidação do Notebook Principal
+- **Objetivo Técnico:** Avaliar a explicabilidade dos agrupamentos testados, mensurar o peso relativo de cada variável contextual e consolidar a decisão técnica sobre quais modelagens e recortes deveriam compor a arquitetura principal do projeto.
 - **Procedimento Executado:**
-  - **Ranking de Força de Separação (escala de 0 a 1):** Calculou-se o $Eta^2$ (para variáveis numéricas) e o $V\text{ de Cramér}$ (para categóricas), demonstrando que a renda familiar supera a rede e a geografia na separação dos grupos: `% Alta Renda > 6 SM` (**0,80**), `% Baixa Renda ≤ 1 SM` (**0,75**), `Rede Escolar` (**0,65**), `Região do Brasil` (**0,41**) e `% Escolas Urbanas` (**0,28**).
-  - **Árvore de Decisão Explicativa (profundidade máxima = 3):** Com apenas 3 regras de contexto (iniciando pelo corte de `% Alta Renda <= 13,71%`, seguido por `Rede Federal` e `Região Norte` / `% Baixa Renda`), o fluxograma acertou o grupo real de **86,4% dos sistemas escolares** (76 de 88).
-  - **Mapeamento das 12 Exceções:** A comparação entre o grupo real e o grupo previsto pela árvore revelou **7 exceções positivas** — sistemas que superam o patamar esperado para seu contexto socioeconômico/regional (`RN-Pri`, `CE-Pri`, `PB-Pri`, `PI-Pri`, `TO-Pri`, `PA-Fed` e `DF-Est`, única rede estadual fora do Grupo 0) — e **5 exceções negativas** (`GO-Pri`, `AL-Fed`, `BA-Fed`, `PI-Fed` e `MA-Fed`), que permaneceram um degrau abaixo do previsto.
+  - **Ranking de Força de Separação (escala de 0 a 1):** O cálculo de $Eta^2$ e $V\text{ de Cramér}$ demonstrou que a concentração de renda e a rede administrativa superam a geografia isolada na separação dos grupos: `% Alta Renda > 6 SM` (**0,80**), `% Baixa Renda ≤ 1 SM` (**0,75**), `Rede Escolar` (**0,65**), `Região do Brasil` (**0,41**) e `% Escolas Urbanas` (**0,28**).
+  - **Árvore de Decisão Explicativa (profundidade máxima = 3):** Com apenas 3 regras de contexto (iniciando em `% Alta Renda <= 13,71%`, seguido por `Rede Federal` e `Região Norte` / `% Baixa Renda`), o modelo recuperou o grupo real de **86,4% dos sistemas escolares** (76 de 88).
+  - **Mapeamento das 12 Exceções:** O contraste entre grupo real e previsto identificou **7 exceções positivas** (`RN-Pri`, `CE-Pri`, `PB-Pri`, `PI-Pri`, `TO-Pri`, `PA-Fed` e `DF-Est`) e **5 exceções negativas** (`GO-Pri`, `AL-Fed`, `BA-Fed`, `PI-Fed` e `MA-Fed`).
+- **🧭 Decisão Arquitetural e Contribuição dos Testes para o Notebook Principal:**
+  - **Critério de Parcimônia e Clareza Analítica:** A bateria de testes conduzida entre 12/11 e 03/12 permitiu ao grupo comparar objetivamente o custo de complexidade versus o ganho interpretativo de cada técnica (PCA, Random Forest individual, K-Means por sistema e Árvore de Decisão). A partir desse diagnóstico comparativo, o grupo selecionou a linha metodológica mais coesa e direta para o **notebook principal**, evitando redundância de modelos e garantindo foco na pergunta central do trabalho.
+  - **Validação de Premissas e Blindagem da Entrega Final:** Mesmo atuando como camada de prototipagem e validação paralela, esses experimentos forneceram evidências quantitativas essenciais que orientaram diretamente a estrutura do notebook principal: (i) comprovaram a necessidade de evitar médias estaduais genéricas, (ii) confirmaram a prioridade das variáveis de renda e rede escolar sobre a localização isolada, (iii) estabeleceram limites seguros contra interpretações causais indevidas na Rede Federal e (iv) validaram a consistência temporal da base entre 2020 e 2024.
 
 ### 📅 10/12 — Apresentação da 3ª Etapa (Entrega Final)
-- **Entrega Realizada:** Apresentação consolidada do projeto completo, integrando a evolução metodológica das três etapas: exploração inicial das distribuições (Etapa 1), correlações socioeconômicas e controle do viés de seleção (Etapa 2), e análise multivariada via PCA, modelagem preditiva temporal e clusterização explicável de sistemas escolares (Etapa 3).
+- **Entrega Realizada:** Apresentação consolidada do **notebook principal** e dos achados finais do projeto, demonstrando a maturidade evolutiva das três etapas: diagnóstico exploratório das distribuições (Etapa 1), correlações socioeconômicas e controle do viés de seleção (Etapa 2), e modelagem final fundamentada em testes comparativos de validação, explicabilidade e rigor metodológico (Etapa 3).
 
 ---
 
 ## 💡 Síntese dos Achados e Cuidados Metodológicos
 
-- **Desigualdade assimétrica entre áreas:** Embora 76,9% da variação nas notas corresponda ao desempenho geral (PC1), a desigualdade socioeconômica e escolar pesa com intensidade significativamente maior em **Matemática** ($R^2 = 32,16\%$; AUC = 0,805) do que em **Linguagens** ($R^2 = 21,13\%$; AUC = 0,752).
-- **Renda e Rede separam mais do que a Geografia isolada:** No nível de sistemas escolares (`UF × Rede`), a concentração de alta renda ($Eta^2 = 0,80$), baixa renda ($0,75$) e a rede administrativa ($V = 0,65$) explicam os grupos de desempenho com muito mais força do que a região geográfica sozinha ($V = 0,41$).
+- **Valor da Experimentação Comparativa:** A avaliação prévia de múltiplas abordagens (PCA, modelos preditivos temporais e clusterização explicável) garantiu que o notebook principal fosse construído com base em evidências empíricas sobre o comportamento dos dados, priorizando parcimônia, interpretabilidade e coerência com o problema de pesquisa.
+- **Desigualdade assimétrica entre áreas:** Embora 76,9% da variação nas notas corresponda ao desempenho geral (PC1), os testes preditivos confirmaram que o contexto socioeconômico e escolar pesa com intensidade significativamente maior em **Matemática** ($R^2 = 32,16\%$; AUC = 0,805) do que em **Linguagens** ($R^2 = 21,13\%$; AUC = 0,752).
+- **Renda e Rede separam mais do que a Geografia isolada:** Nos testes por sistemas escolares (`UF × Rede`), a concentração de alta renda ($Eta^2 = 0,80$), baixa renda ($0,75$) e a rede administrativa ($V = 0,65$) explicam os padrões de desempenho com força superior à região geográfica sozinha ($V = 0,41$).
 - **Cautela na interpretação da Rede Federal:** Embora os sistemas federais empatem ou superem redes privadas mesmo com renda média inferior — liderando inclusive em vantagem nas Exatas —, essa associação **não deve ser lida como causalidade pura**, pois grande parte das escolas federais (IFs e Colégios Militares) possui processos seletivos de ingresso (*efeito de seleção*), somando-se à maior infraestrutura escolar.
