@@ -2,9 +2,9 @@
 
 **Registro do desenvolvimento das Etapas 1, 2 e 3**
 
-Este documento reúne as decisões, revisões metodológicas, análises exploratórias, integrações de bases, modelagens multivariadas e agrupamentos territoriais realizados ao longo do projeto, cobrindo o ENEM de 2020 a 2024.
+Este documento reúne as decisões, revisões metodológicas, análises exploratórias, integrações de bases, modelagens multivariadas, testes de robustez e agrupamentos territoriais realizados ao longo do projeto, cobrindo o ENEM de 2020 a 2024.
 
-> **Estado atual:** Etapas 1, 2 e 3 concluídas — análises exploratórias, integração auditada de bases externas, modelagem multivariada fora da amostra, análise em painel, estudo de resíduos e agrupamentos territoriais finalizados.
+> **Estado atual:** Etapas 1, 2 e 3 concluídas — análises exploratórias, integração auditada de bases externas, modelagem multivariada fora da amostra, análise em painel, estudo de resíduos, agrupamentos territoriais sem circularidade, análises de sensibilidade e síntese científica final concluídos.
 
 ## Navegação
 
@@ -13,6 +13,7 @@ Este documento reúne as decisões, revisões metodológicas, análises explorat
 - [Integração das bases na Etapa 2](#integração-das-bases-na-etapa-2)
 - [Fechamento da Etapa 2: desigualdade interna, rankings e granularidade](#fechamento-da-etapa-2-desigualdade-interna-rankings-e-granularidade)
 - [Desenvolvimento da Etapa 3: modelagem multivariada e agrupamentos](#desenvolvimento-da-etapa-3-modelagem-multivariada-e-agrupamentos)
+- [Síntese científica final e conclusões](#síntese-científica-final-e-conclusões)
 - [Onde chegamos ao final do projeto](#onde-chegamos-ao-final-do-projeto)
 
 ---
@@ -27,7 +28,7 @@ Queríamos investigar por que existem diferenças nas notas entre estados e regi
 
 No início, tínhamos várias ideias, mas ainda não sabíamos quais seriam possíveis de investigar com os dados disponíveis. Por isso, decidimos começar pelos microdados do ENEM, conhecer melhor as notas e observar os padrões antes de procurar explicações.
 
-O projeto foi dividido em três etapas. Na primeira, trabalhamos com a preparação dos dados, amostragem e análises descritivas. Na segunda, ampliamos as análises, estudamos melhor quem estava representado nos dados e integramos informações de outras fontes. Na terceira, avançamos para a modelagem multivariada, a validação fora da amostra, a análise em painel, o estudo de resíduos e os agrupamentos territoriais.
+O projeto foi dividido em três etapas. Na primeira, trabalhamos com a preparação dos dados, amostragem e análises descritivas. Na segunda, ampliamos as análises, estudamos melhor quem estava representado nos dados e integramos informações de outras fontes. Na terceira, avançamos para a modelagem multivariada, a validação fora da amostra, a análise em painel, o estudo de resíduos, os agrupamentos territoriais sem circularidade e os testes de sensibilidade.
 
 Ao longo do trabalho, algumas escolhas foram modificadas. Também surgiram perguntas que não estavam previstas inicialmente, principalmente depois das discussões com o professor e da observação dos primeiros resultados.
 
@@ -573,18 +574,20 @@ Em cada dobra, um estado inteiro fica fora do treinamento para ser avaliado como
 
 Para medir o papel de cada conjunto de variáveis, comparamos seis especificações crescentes usando Regressão Ridge sob o protocolo LOGO: apenas dummies de ano (`M0`), bloco socioeconômico (`M1`), bloco educacional (`M2`), infraestrutura (`M3`), educacional + infraestrutura (`M4`) e modelo completo com todos os blocos (`M5`).
 
-Os resultados de `R²` fora da amostra revelaram uma divisão clara entre as provas objetivas e a Redação:
+O modelo completo regularizado (`M5 Ridge`) superou o baseline temporal (`M0`) em todas as cinco áreas, atingindo `R²` fora da amostra de `0,675` em Linguagens (`MAE = 10,00` pts), `0,556` em Ciências Humanas (`11,78`), `0,490` em Ciências da Natureza (`7,94`), `0,373` em Matemática (`15,38`) e `0,661` em Redação (`12,50`).
 
-- Nas **quatro provas objetivas**, o modelo baseado apenas no bloco socioeconômico (`M1`) obteve desempenho fora da amostra superior ao modelo completo (`M5`): Linguagens (`0,735` vs. `0,675`), Ciências Humanas (`0,636` vs. `0,556`), Ciências da Natureza (`0,547` vs. `0,490`) e Matemática (`0,439` vs. `0,373`).
-- Em **Redação**, o comportamento inverteu-se: o bloco educacional (`M2`) liderou com `R²` de `0,663`, praticamente empatado com o modelo completo (`M5 = 0,661`) e acima do modelo socioeconômico isolado (`M1 = 0,591`).
+Ao mesmo tempo, a comparação entre blocos revelou uma divisão clara entre as provas objetivas e a Redação:
+
+- Nas **quatro provas objetivas**, o modelo baseado apenas no bloco socioeconômico (`M1`) já alcança `R²` entre `0,439` e `0,735`, superando o modelo completo (`M5`) em todas elas: Linguagens (`0,735` vs. `0,675`), Ciências Humanas (`0,636` vs. `0,556`), Ciências da Natureza (`0,547` vs. `0,490`) e Matemática (`0,439` vs. `0,373`).
+- Em **Redação**, o comportamento inverteu-se: o bloco educacional (`M2`) liderou entre os blocos isolados com `R² = 0,663`, seguido de perto por `M5` (`0,661`), enquanto a combinação **Socioeconômico + Educacional** alcançou o melhor resultado geral da área (`R² = 0,682`, `MAE = 12,05` pts), bem acima do modelo socioeconômico isolado (`M1 = 0,591`).
 
 ### Comparação entre famílias de algoritmos
 
 Na especificação completa (`M5`), comparamos quatro algoritmos sob o mesmo protocolo LOGO: regressão linear (`OLS`), `Ridge`, `ElasticNet` e `Random Forest`.
 
-O **Random Forest** alcançou os melhores resultados fora da amostra em Ciências Humanas (`R² = 0,662`), Ciências da Natureza (`0,569`) e Matemática (`0,499`), sugerindo relações não lineares ou interações entre os indicadores contextuais nessas áreas.
+O **Random Forest** alcançou os melhores resultados fora da amostra em Ciências Humanas (`R² = 0,662`), Ciências da Natureza (`0,569`) e Matemática (`0,499`), empatando virtualmente em Linguagens (`0,665` contra `0,675–0,676` dos lineares), o que sugere não linearidades moderadas nas provas objetivas, mas com menor interpretabilidade e maior sensibilidade ao tamanho amostral reduzido (135 UF-anos).
 
-Já os modelos lineares lideraram em Linguagens (`OLS = 0,676` e `Ridge = 0,675`) e, com margem ampla, em Redação (`OLS` e `Ridge = 0,661`, frente a `0,457` do Random Forest).
+Já os modelos lineares (`OLS` e `Ridge`) lideraram em Linguagens (`0,676` / `0,675`) e superaram a Floresta Aleatória com ampla folga em Redação (`0,661` contra `0,457`).
 
 Para ilustrar o funcionamento prático da predição fora da amostra, inspecionamos o caso de São Paulo em Matemática de 2024 no modelo `M5 OLS` treinado exclusivamente nas outras 26 UFs: a mediana observada foi de 491,10 pontos e a estimada foi de 487,64 pontos, resultando em um resíduo de +3,46 pontos.
 
@@ -596,33 +599,35 @@ Com os modelos validados fora da amostra, passamos a investigar o peso individua
 
 Para testar se cada bloco realmente adicionava poder preditivo sobre os demais, comparamos `M5` com modelos reduzidos na Regressão Ridge, estimando incerteza por bootstrap clusterizado por UF (1.000 reamostragens).
 
-O bloco **Socioeconômico** concentrou os maiores ganhos reais fora da amostra nas quatro objetivas, elevando o `R²` em `+0,383` em Linguagens, `+0,328` em Ciências Humanas, `+0,326` em Ciências da Natureza e `+0,223` em Matemática, com reduções no erro absoluto médio (`MAE`) entre 18,8% e 35,5%.
+O bloco **Socioeconômico** concentrou os maiores ganhos reais fora da amostra nas quatro provas objetivas: a comparação `M5` contra `M4` (sem renda) produziu ganhos de `ΔR²` entre `+0,223` (Matemática) e `+0,383` (Linguagens), com reduções no `MAE` entre 18,8% e 35,5%. Em contraste, adicionar o bloco educacional ou de infraestrutura sobre a renda gerou ganhos nulos ou negativos nas objetivas (penalização por variância amostral com 27 UFs e colinearidade parcial).
+
+Em **Redação**, o padrão foi oposto: o bloco educacional — puxado pelo tempo integral — entregou ganho líquido positivo de `ΔR² = +0,070` sobre `Socio + Infraestrutura`.
 
 Nos coeficientes padronizados de `M5` (variação esperada em pontos para cada aumento de um desvio-padrão no indicador):
 
 - A **renda domiciliar per capita** liderou nas quatro provas objetivas: `+16,12` em Linguagens, `+15,57` em Matemática, `+15,12` em Ciências Humanas e `+8,93` em Ciências da Natureza.
 - O **tempo integral** assumiu o protagonismo em **Redação** (`+8,85` pontos por desvio-padrão, acima dos `+4,46` da renda).
-- A **internet para alunos** manteve sinal positivo em todas as áreas, com maior destaque em Matemática (`+5,60`).
+- A **internet para alunos** manteve sinal positivo em todas as áreas (`+5,60` em Matemática), enquanto a **taxa de abandono** tendeu a associar-se negativamente ao desempenho.
 
 ### Painel Pooled vs. Efeitos Fixos Bidirecionais (TWFE)
 
 Na Etapa 2, já havíamos percebido que correlacionar estados no mesmo ano produzia resultados muito diferentes de correlacionar variações anuais dentro de cada estado. Na Etapa 3, formalizamos essa investigação comparando regressões agrupadas (*Pooled*) com modelos em painel de efeitos fixos bidirecionais (*Two-Way Fixed Effects*, controlando simultaneamente características fixas de cada UF e choques de cada ano).
 
-Enquanto o `R² Pooled` foi elevado — variando de `0,658` em Matemática a `0,816` em Linguagens — e o `R² Total` com efeitos fixos situou-se entre `0,901` e `0,979`, o **`R² Within` do modelo TWFE foi muito baixo, ficando entre `0,039` e `0,093`**.
+Enquanto o modelo empilhado (*Pooled*) explicou entre `65,8%` (Matemática) e `81,6%` (Linguagens) da variância total — com renda significativa a `p < 0,001` nas quatro objetivas e tempo integral significativo a `p < 0,001` em Redação —, o modelo com efeitos fixos bidirecionais reduziu o **`R² Within` para `0,039` a `0,093`**, sem nenhum coeficiente significativo a 5%.
 
-Esse contraste consolidou um dos principais achados do projeto: a associação dos seis indicadores com a mediana estadual do ENEM é **primordialmente estrutural (entre estados)**. No horizonte curto de cinco anos (2020 a 2024), oscilações anuais desses indicadores dentro de uma mesma UF explicam muito pouco da variação das notas.
+Esse contraste consolidou um dos principais achados do projeto: na janela de cinco anos (2020 a 2024), a associação dos seis indicadores com a mediana estadual do ENEM é **primordialmente estrutural (entre estados)** e não reflete choques anuais de curto prazo dentro da mesma UF.
 
 ### Análise de resíduos fora da amostra
 
 Retomando uma curiosidade registrada desde a primeira reunião de 6 de agosto — identificar resultados que fugissem do esperado pelo contexto —, analisamos sistematicamente os resíduos fora da amostra (`e = observado − estimado`) no modelo `M5 Ridge`, considerando a média nas cinco áreas e a persistência do sinal ao longo do período.
 
-Entre os **maiores resíduos positivos persistentes**, destacaram-se Minas Gerais (`+21,26` pontos, persistência de 96%), Pernambuco (`+20,16`, 96%), Espírito Santo (`+14,59`, 100%), Santa Catarina (`+13,42`, 100%) e São Paulo (`+12,49`, 92%, embora tenha recuado para `+1,88` em 2024).
+Entre os **maiores resíduos positivos persistentes**, destacaram-se Minas Gerais (`+21,26` pontos, persistência de 96%), Pernambuco (`+20,16`, 96%), Espírito Santo (`+14,59`, 100%), Santa Catarina (`+13,42`, 100%) e São Paulo (`+12,49`, 92%, recuando para `+1,88` em 2024), com desempenhos notadamente acima do previsto em redes estaduais específicas do Nordeste em Redação.
 
-Na ponta oposta, entre os **maiores resíduos negativos**, apareceram Distrito Federal (`-29,43` pontos, persistência de 92%), Tocantins (`-15,51`, 100%), Ceará (`-13,98`, 92%, revertendo para `+0,43` em 2024), Alagoas (`-13,52`, 96%) e Piauí (`-12,15`, 88%).
+Na ponta oposta, entre os **maiores resíduos negativos**, apareceram Distrito Federal (`-29,43` pontos, persistência de 92%), Tocantins (`-15,51`, 100%), Ceará (`-13,98`, 92%, passando a `+0,43` em 2024), Alagoas (`-13,52`, 96%) e Piauí (`-12,15`, 88%), sinalizando também subdesempenhos relativos em estados de renda mais alta com maior desigualdade interna.
 
-Mantivemos, porém, o rigor interpretativo adotado desde o início do projeto: resíduos fora da amostra captam fatores não observados nos seis indicadores (como seletividade dos participantes, taxa de participação e composição do público da rede estadual), e **não** devem ser interpretados como uma medida causal de "eficiência" das redes de ensino.
+Mantivemos, porém, o rigor interpretativo adotado desde o início do projeto: resíduos fora da amostra misturam fatores institucionais e pedagógicos não capturados pelos seis agregados estaduais com seletividade de inscrição e composição do público da rede estadual, não constituindo medida causal de "eficiência".
 
-## 3 de dezembro. Agrupamentos territoriais sem circularidade
+## 3 de dezembro. Agrupamentos territoriais sem circularidade, caracterização pós-hoc e sensibilidade
 
 Outro objetivo levantado ainda em agosto era verificar se os estados brasileiros se organizavam em grupos com perfis semelhantes.
 
@@ -634,42 +639,88 @@ Trabalhamos exclusivamente com as médias de 2020 a 2024 dos seis indicadores co
 
 Aplicando a Análise de Componentes Principais (`PCA`) sobre o espaço contextual padronizado, os dois primeiros componentes explicaram **64,0%** da variância total:
 
-- **`PC1` (39,1%, autovalor 2,44):** sintetizou o eixo estrutural de infraestrutura, formação docente e renda — com cargas positivas para internet (`+0,523`), laboratório de ciências (`+0,518`), formação docente (`+0,442`) e renda (`+0,438`), e carga negativa para abandono (`-0,268`).
-- **`PC2` (24,9%, autovalor 1,55):** captou a dimensão de oferta de tempo integral (`+0,725`) e menor abandono (`-0,464`) contrapostos à renda (`-0,389`), evidenciando o movimento específico de expansão do ensino em tempo integral em estados do Nordeste.
+- **`PC1` (39,1%, autovalor 2,44):** sintetizou o eixo estrutural de infraestrutura escolar, formação docente e renda — com cargas positivas para internet (`+0,523`), laboratório de ciências (`+0,518`), formação docente (`+0,442`) e renda (`+0,438`), e carga negativa para abandono (`-0,268`).
+- **`PC2` (24,9%, autovalor 1,55):** opôs tempo integral (`+0,725`) e menor abandono (`-0,464`) à renda (`-0,389`), evidenciando a expansão do ensino em tempo integral em estados do Nordeste.
 
-### Escolha do número de grupos, sensibilidade e agrupamento por consenso
+### Escolha do número de grupos e estabilidade por consenso
 
 Avaliamos partições para `K` de 2 a 5 usando agrupamento hierárquico de Ward e K-Means.
 
-A solução com **`K = 3`** destacou-se no conjunto dos critérios: maximizou o índice de Silhueta tanto em Ward (`0,237`) quanto em K-Means (`0,234`), maximizou o índice de Calinski-Harabasz (`8,91`), produziu grupos equilibrados (6, 8 e 13 UFs), apresentou alta concordância entre os dois algoritmos (`ARI = 0,760`) e forte estabilidade temporal frente ao recorte 2020–2023 (`ARI = 0,875`), com corte no dendrograma de Ward em distância aproximada de `6,57`.
+Os dois métodos convergiram para **`K = 3`**, maximizando o índice de Silhueta tanto em Ward (`0,237`) quanto em K-Means (`0,234`), maximizando o índice de Calinski-Harabasz (`8,91`), gerando grupos equilibrados (`6`, `8` e `13` UFs no Ward), com alta concordância entre os algoritmos (`ARI = 0,760`) e forte estabilidade temporal frente a 2020–2023 (`ARI = 0,875`), com corte no dendrograma de Ward em distância aproximada de `6,57`.
 
-Na análise de sensibilidade à remoção de estados extremos (Ward com `K = 3`), retirar Pernambuco, Ceará ou Rio Grande do Sul manteve a partição exatamente idêntica (`ARI = 1,000`). Por outro lado, retirar o Distrito Federal (`ARI = 0,511`) ou o Acre (`ARI = 0,536`) deslocou fronteiras intermediárias — um sinal importante de que os estados brasileiros se distribuem mais como um **gradiente contínuo** de condições do que como blocos completamente separados.
+Na sensibilidade à remoção de estados extremos (Ward com `K = 3`), retirar Pernambuco, Ceará ou Rio Grande do Sul manteve a partição idêntica (`ARI = 1,000`), enquanto retirar Distrito Federal (`ARI = 0,511`) ou Acre (`ARI = 0,536`) deslocou fronteiras intermediárias.
 
-Para quantificar formalmente essa estabilidade, implementamos o **agrupamento por consenso** (Monti et al., 2003), realizando 200 subamostragens de 80% das UFs (22 estados por iteração, com semente fixa), garantindo ao menos 113 co-amostragens para cada par de estados e avaliando a matriz de co-associação por consenso intra-cluster, inter-cluster e proporção de agrupamentos ambíguos (`PAC`).
+Para quantificar formalmente essa estabilidade, executamos o **agrupamento por consenso** (Monti et al., 2003) com `B = 200` subamostragens de 80% das UFs (22 estados por iteração, com no mínimo 113 co-amostragens por par). O consenso intra-cluster atingiu **`0,763`** frente a **`0,191`** inter-cluster. Ainda assim, a silhueta moderada e a proporção de agrupamentos ambíguos (`PAC(0,1; 0,9) = 0,672`) deixaram claro que as 27 UFs formam um **gradiente socioeducacional contínuo em torno de três polos**, e não blocos completamente isolados.
+
+### Comparação entre blocos contextuais no agrupamento (Experimentos A, B e C)
+
+Testamos também como a formação dos grupos respondia à escolha dos blocos de indicadores:
+
+- **Experimento A (apenas educação e infraestrutura):** reduziu a separação pós-hoc nas provas objetivas (`η²` médio nas cinco áreas de `0,298`).
+- **Experimento B (apenas renda):** isolou o Distrito Federal em um grupo unitário e praticamente não separou o desempenho em Redação (`η² = 0,033`).
+- **Experimento C (esquema integrado balanceado, com peso 1/3 por bloco):** produziu os grupos mais equilibrados (`8`, `9` e `10` UFs), a maior estabilidade (`0,802`) e separação pós-hoc consistente tanto nas provas objetivas (`η²` entre `0,584` e `0,624`) quanto em Redação (`0,373`, com `η²` geral de `0,592`).
+
+### Caracterização pós-hoc das notas nos perfis contextuais
+
+Somente após congelar os clusters contextuais, cruzamos os grupos com os resultados do ENEM de forma descritiva (pós-hoc).
+
+Na partição Ward `K = 3`, emergiu um contraste muito revelador:
+
+- O **Perfil 1** (13 UFs com maior renda e infraestrutura consolidada) liderou nas quatro provas objetivas, alcançando média de **512,7 pontos** nas cinco áreas e **586,8 pontos** em Redação.
+- O **Perfil 2** (6 UFs do Nordeste — AL, CE, PB, PE, PI e SE — com menor renda média, mas 40,6% de matrículas em tempo integral e 79,1% de escolas com internet) obteve a **maior média pós-hoc em Redação (595,3 pontos)**, superando tanto o Perfil 1 (`586,8`) quanto o Perfil 3 (`576,5`).
+
+### Análise de sensibilidade: quebra de 2024, generalização regional (LORO) e todas as redes
+
+Por fim, submetemos o modelo `M5 Ridge` a três testes rigorosos de robustez:
+
+- **Impacto da quebra estrutural de 2024:** treinar em `2020–2024` e avaliar no recorte comum `2020–2023` (`R²` entre `0,342` e `0,670`) acompanhou ou superou o treino restrito a `2020–2023` (`0,277` a `0,645`), mostrando que a inclusão de 2024 não degradou o ajuste estrutural.
+- **Generalização para macrorregiões não vistas (`Leave-One-Region-Out` — LORO):** retirar uma macrorregião inteira do treino reduziu o desempenho em todas as áreas, chegando a `R² = -0,099` em Matemática, evidenciando os limites de extrapolação geográfica quando regiões inteiras ficam fora do treinamento.
+- **Universo complementar de todas as redes:** ao substituir a rede estadual pelo conjunto completo de todas as redes, o padrão manteve-se nas provas objetivas (`R² = 0,442` em Matemática), mas o poder explicativo caiu em Redação (`0,435`), reforçando o papel específico da oferta estadual — especialmente do tempo integral — nessa prova.
 
 ## 10 de dezembro. Consolidação e apresentação da Etapa 3
 
-Na apresentação final, reunimos os resultados integrados das três etapas no notebook consolidado (`ENEM_2020_2024_Etapa3.ipynb`), conectando os agrupamentos contextuais obtidos sem circularidade à caracterização pós-hoc frente aos resultados do ENEM e arquivando todas as tabelas de auditoria e modelagem nas pastas `dados/` e `resultados_etapa3/`.
+Na apresentação final, reunimos os resultados integrados das três etapas no notebook consolidado (`ENEM_2020_2024_Etapa3.ipynb`), respondendo sistematicamente às doze questões científicas norteadoras da Etapa 3 e arquivando todas as tabelas de auditoria, modelagem, resíduos e agrupamentos nas pastas `dados/` e `resultados_etapa3/`.
+
+---
+
+# Síntese científica final e conclusões
+
+A tabela abaixo consolida as doze perguntas científicas investigadas na Etapa 3, as respectivas evidências empíricas obtidas no painel nacional das 27 UFs (2020–2024) e as principais limitações metodológicas reconhecidas:
+
+| Pergunta científica | Evidência encontrada | Limitação |
+| :--- | :--- | :--- |
+| **1. Poder preditivo OOS do modelo completo (`M5 Ridge`)** | Supera `M0` nas 5 áreas (LOGO por UF): `R²` de `0,373` (MT) a `0,675` (LC) e `0,661` (RED); `MAE` de `7,94` (CN) a `15,38` (MT). | Painel agregado em 27 UFs; não estima notas individuais nem capta dispersão intraestadual. |
+| **2. Peso do bloco socioeconômico (renda per capita)** | Concentra o ganho OOS nas 4 objetivas (`M5` vs. `M4`: `ΔR²` entre `+0,223` e `+0,383`; `M1` já alcança `0,439–0,735`). | Renda estadual (PNAD) é média territorial e não mede a renda familiar dos participantes do ENEM. |
+| **3. Contribuição incremental de educação e infraestrutura** | Ganho OOS nulo/negativo sobre renda nas objetivas; em Redação, bloco educacional agrega `ΔR² = +0,070` (`Socio+Educ` `R² = 0,682`, `MAE = 12,05`). | Colinearidade parcial e `N = 27` UFs aumentam variância OOS; indicadores medem oferta, não qualidade pedagógica. |
+| **4. Modelos lineares vs. Random Forest (`M5`)** | Random Forest supera lineares em CH (`0,662`), CN (`0,569`) e MT (`0,499`), empata em LC (`0,665`) e cai em RED (`0,457` vs. `0,661`). | Amostra pequena (135 UF×ano) eleva risco de sobreajuste e reduz interpretabilidade de árvores. |
+| **5. Associação estrutural entre-UFs vs. intra-UF (`TWFE`)** | `R²` pooled entre `0,658` e `0,816` (renda `p < 0,001` nas objetivas; integral `p < 0,001` em RED), mas `R² within` cai para `0,039–0,093` (sem `p < 0,05`). | Janela curta de 5 anos (com pandemia e quebra de 2024) oferece baixa variância temporal dentro das UFs. |
+| **6. Direção dos coeficientes padronizados (`M5`)** | Renda domina positivamente nas 4 objetivas; tempo integral lidera em Redação; abandono tende a sinal negativo. | Coeficientes refletem associações condicionais observacionais, sem identificação causal. |
+| **7. Resíduos fora da amostra (desempenho além do contexto)** | Estados específicos superam consistentemente o esperado em Redação, enquanto outros ficam abaixo do previsto pela renda. | Resíduos misturam práticas de gestão/currículo com fatores não observados e seletividade de inscrição. |
+| **8. Estrutura latente contextual (`PCA` sem ENEM)** | `PC1` (39,1%) reúne internet, laboratório, formação docente e renda; `PC2` (24,9%; acum. 64,0%) destaca tempo integral e menor abandono. | Média 2020–2024 resume o perfil estrutural, mas suaviza trajetórias de expansão recentes. |
+| **9. Tipologia territorial e estabilidade por consenso** | `K = 3` maximiza Silhueta (Ward `0,237`; K-Means `0,234`; `ARI = 0,760`), com consenso intra `0,763` vs. inter `0,191` (`B = 200`). | Silhueta moderada e `PAC = 0,672` mostram gradiente contínuo entre UFs, não clusters isolados. |
+| **10. Blocos A (Edu+Infra), B (Renda) e C (Integrado)** | B isola DF e falha em RED (`η² = 0,033`); A reduz objetivas (`η² = 0,298`); C (1/3 por bloco) equilibra tamanhos (`8, 9, 10`), estabilidade (`0,802`) e `η² = 0,592`. | `η²` pós-hoc é puramente descritivo da separação das notas entre grupos e não prova causalidade. |
+| **11. Desempenho pós-hoc no ENEM por perfil contextual** | Perfil 1 (13 UFs) lidera nas 4 objetivas (média `512,7`), mas Perfil 2 (6 UFs do NE com 40,6% integral) lidera em Redação (`595,3`). | Média/mediana de medianas estaduais dá peso igual a cada UF (não ponderada pelo número de estudantes). |
+| **12. Sensibilidade (`2020–2023`, `LORO` e Todas as redes)** | `2020–2024` acompanha/supera `2020–2023` no recorte comum; `LORO` degrada (MT `-0,099`); Todas as redes reduz `R²` em RED (`0,435`). | Quebra metodológica de identificação escolar em 2024 e heterogeneidade entre redes impedem extrapolação irrestrita. |
 
 ---
 
 # Onde chegamos ao final do projeto
 
-Ao longo das três etapas, saímos de uma pergunta ampla sobre desigualdades educacionais no Brasil e construímos um fluxo completo, auditável e reproduzível — indo dos microdados brutos do ENEM até modelos multivariados validados fora da amostra e agrupamentos territoriais sem circularidade.
+Ao longo das três etapas, saímos de uma pergunta ampla sobre desigualdades educacionais no Brasil e construímos um fluxo completo, auditável e reproduzível — indo dos microdados brutos do ENEM até modelos multivariados validados fora da amostra, análises de sensibilidade e agrupamentos territoriais sem circularidade.
 
 Na **Etapa 1**, estabelecemos critérios transparentes de elegibilidade, padronizamos a amostra estratificada de 10% (validada contra o universo completo), substituímos o foco exclusivo na média por medidas robustas e mapeamos a distribuição estadual e regional de 2020 a 2024.
 
 Na **Etapa 2**, aprofundamos o olhar sobre quem está realmente representado nos dados. Diagnosticamos a quebra estrutural de 2024 associada à LGPD e ao preenchimento via Censo Escolar, mostramos com a decomposição de Kitagawa que mais da metade da queda aparente em Matemática de 2023 para 2024 veio de mudança na composição das redes, quantificamos o gradiente individual de renda de 2020 a 2023, investigamos a TRI e construímos o painel integrado com Censo Escolar, PNAD Contínua e Indicadores Educacionais do Inep.
 
-Na **Etapa 3**, confirmamos de forma rigorosa — sem vazamento de dados — que a renda domiciliar per capita é o principal preditor fora da amostra das medianas estaduais nas quatro provas objetivas, enquanto o tempo integral ganha protagonismo específico em Redação. Mostramos ainda, pelo contraste entre modelos agrupados e efeitos fixos bidirecionais (`TWFE`), que essas relações operam primordialmente no nível estrutural entre estados, e não em variações anuais de curto prazo. Por fim, mapeamos resíduos persistentes fora da amostra e agrupamos as 27 UFs exclusivamente por suas condições contextuais, revelando um gradiente territorial contínuo com três perfis principais.
+Na **Etapa 3**, confirmamos sob validação rigorosa fora da amostra (`LOGO`) que a renda domiciliar per capita concentra o maior ganho preditivo nas quatro provas objetivas, enquanto o bloco educacional — puxado pelo tempo integral — assume papel decisivo em Redação. Mostramos pelo contraste entre regressões agrupadas e efeitos fixos bidirecionais (`TWFE`) que essas relações operam primordialmente no nível estrutural entre estados. Mapeamos desvios persistentes via resíduos fora da amostra, demonstramos que as 27 UFs formam um gradiente socioeducacional contínuo em torno de três perfis contextuais — no qual o polo nordestino com forte expansão de tempo integral lidera pós-hoc em Redação — e verificamos os limites de generalização do modelo frente à quebra de 2024, à exclusão de macrorregiões (`LORO`) e à mudança para todas as redes.
 
 ## Limitações reconhecidas e agenda futura
 
 Uma das aprendizagens mais importantes do projeto foi reconhecer com clareza até onde os dados permitem ir.
 
-- **Associação não é causalidade:** nem as correlações da Etapa 2, nem os coeficientes padronizados ou os resíduos da Etapa 3 provam efeito causal isolado de renda, infraestrutura ou gestão estadual.
-- **Limites de agregação e cobertura:** os modelos operam no nível de UF (27 estados, 5 anos) e dependem da população com UF escolar informada, cuja cobertura mudou substancialmente em 2024.
-- **Próximos passos naturais:** incorporar a escolaridade dos pais (`Q001` e `Q002`) nos microdados individuais de 2020 a 2023, explorar recortes municipais e escolares nos períodos em que houver comparabilidade oficial e acompanhar edições futuras do ENEM sob o novo padrão de divulgação pós-2024 para ampliar a janela temporal da análise em painel.
+- **Associação não é causalidade:** nem as correlações da Etapa 2, nem os coeficientes padronizados, os resíduos ou as diferenças pós-hoc entre clusters da Etapa 3 provam efeito causal isolado de renda, infraestrutura ou gestão estadual.
+- **Limites de agregação e cobertura:** os modelos operam no nível agregado das 27 UFs em uma janela curta de cinco anos e dependem da população com UF escolar informada, cuja cobertura e regra de preenchimento mudaram substancialmente em 2024.
+- **Próximos passos naturais:** incorporar a escolaridade dos pais (`Q001` e `Q002`) nos microdados individuais de 2020 a 2023, explorar recortes municipais e escolares nos períodos em que houver comparabilidade oficial e acompanhar edições futuras do ENEM sob o novo padrão pós-2024 para ampliar o horizonte temporal da análise em painel.
 
 ---
 
