@@ -1,3 +1,1 @@
-Códigos desenvolvidos no Google Colab
 
-https://colab.research.google.com/drive/13oKNAbDAeKUPxZz6-OcUEQu80ktfZnO1?usp=sharing
