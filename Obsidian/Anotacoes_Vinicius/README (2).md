@@ -367,7 +367,6 @@ Mesmo assim, conseguimos avançar na compreensão do problema e identificar quai
 
 ## Desenvolvimento da Etapa 3
 
-> **Período do registro: 5 de novembro a 10 de dezembro de 2026.** As quintas-feiras são marcos semanais de uma retrospectiva do projeto, e não datas comprovadas de cada reunião, decisão ou execução. A ordem das discussões foi reconstruída a partir das versões do notebook, das anotações e do histórico do trabalho.
 
 ### 5 de novembro: A primeira ideia: prever a nota do ano seguinte
 
