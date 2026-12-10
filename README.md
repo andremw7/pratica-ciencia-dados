@@ -10,3 +10,6 @@ Partindo dessa ideia inicial, desenvolveremos uma análise crítica da problemá
 
 - Relatorio_continuo: pasta em que se encontra os relatórios semanais;
 - Obsidian: pasta de configuração Obsidian (vault) com anotações pessoais e análise geral do projeto.
+
+
+Link para o notebook do projeto completo: https://colab.research.google.com/drive/1FPNwLKkAbuoekEq5z496ar4hsYh8GZh9
