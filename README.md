@@ -13,3 +13,5 @@ Partindo dessa ideia inicial, desenvolveremos uma análise crítica da problemá
 
 
 Link para o notebook do projeto completo: https://colab.research.google.com/drive/1FPNwLKkAbuoekEq5z496ar4hsYh8GZh9
+
+Link para o vídeo da apresentação das 3 etapas: https://drive.google.com/drive/folders/1p2uZvZhdYz6FDJW_uyCjlB2CSOzaHzpQ
