@@ -1,0 +1,2 @@
+- Organização das pipelines de dados e banco de dados.
+- Organização dos dados nos notebooks.
